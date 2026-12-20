@@ -15,7 +15,7 @@ As teams ship `AGENTS.md`, `CLAUDE.md`, `.cursorrules`, `mcp.json`, and `agents.
 
 **The Patroller** runs deterministically on every PR (GitHub Actions SARIF + GitLab CI Code Quality + local pre-commit), complementing dependency/compliance scanners like **Ruby Dog**.
 
-## Rules (`v0.2.0` — 11 Rules)
+## Rules (`v0.2.2` — 11 Rules)
 
 | Rule | Target | Severity | Description |
 | --- | --- | --- | --- |
@@ -64,7 +64,7 @@ Exit codes: `0` (clean or below `--fail-on` threshold), `1` (findings at or abov
 
 ## GitHub Actions (SARIF Code Scanning)
 
-On tagged releases (`@v0.2.0`), the action downloads the prebuilt static Linux `x86_64` binary directly from GitHub Releases (falling back to `cargo build --release` on untagged branches).
+On tagged releases (`@v0.2.2`), the action downloads the SHA-256 verified prebuilt static Linux `x86_64` binary directly from GitHub Releases (falling back to `cargo build --release` on untagged branches).
 
 ```yaml
 name: The Patroller
@@ -74,10 +74,11 @@ jobs:
   patroller:
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       security-events: write
     steps:
       - uses: actions/checkout@v4
-      - uses: daveymason/the-patroller@v0.2.0
+      - uses: daveymason/the-patroller@v0.2.2
         with:
           path: "."
           format: "sarif"
@@ -93,7 +94,7 @@ jobs:
 
 ```yaml
 patroller_lint:
-  image: ghcr.io/daveymason/the-patroller:0.2.0
+  image: ghcr.io/daveymason/the-patroller:0.2.2
   script:
     - patroller check . --format gitlab --fail-on high -o gl-code-quality-report.json
   artifacts:
@@ -109,7 +110,7 @@ Install `patroller` on your `PATH`, then add to `.pre-commit-config.yaml`:
 ```yaml
 repos:
   - repo: https://github.com/daveymason/the-patroller
-    rev: v0.2.0
+    rev: v0.2.2
     hooks:
       - id: patroller
 ```

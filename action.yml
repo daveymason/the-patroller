@@ -1,5 +1,9 @@
 name: "The Patroller — Agent & MCP Security Linter"
-description: "Deterministically lint AI agent instruction files (AGENTS.md, CLAUDE.md, .cursorrules, SKILL.md) and MCP manifests (mcp.json, *.mcp.yaml, agents.yaml) with SARIF output."
+author: "daveymason"
+description: "Deterministically lint AI agent files (AGENTS.md, CLAUDE.md, .cursorrules, SKILL.md) and MCP manifests with SARIF."
+branding:
+  icon: "shield"
+  color: "blue"
 inputs:
   path:
     description: "Path to scan"
