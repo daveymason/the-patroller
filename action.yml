@@ -1,5 +1,5 @@
 name: "The Patroller — Agent & MCP Security Linter"
-description: "Deterministically lint AI agent instruction files (AGENTS.md, CLAUDE.md, .cursorrules) and MCP manifests (mcp.json) with SARIF output."
+description: "Deterministically lint AI agent instruction files (AGENTS.md, CLAUDE.md, .cursorrules, SKILL.md) and MCP manifests (mcp.json, *.mcp.yaml, agents.yaml) with SARIF output."
 inputs:
   path:
     description: "Path to scan"
@@ -21,11 +21,42 @@ inputs:
 runs:
   using: "composite"
   steps:
-    - name: Build & run The Patroller
+    - name: Resolve or build The Patroller binary
+      id: resolve
+      shell: bash
+      env:
+        ACTION_REF: ${{ github.action_ref }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        BIN_DIR="${RUNNER_TEMP:-/tmp}/patroller-bin"
+        mkdir -p "${BIN_DIR}"
+        BIN_PATH="${BIN_DIR}/patroller"
+
+        OS="$(uname -s)"
+        ARCH="$(uname -m)"
+
+        # Fast path: download prebuilt static binary on tagged Linux x86_64 releases
+        if [[ "${OS}" == "Linux" && "${ARCH}" == "x86_64" && "${ACTION_REF}" =~ ^v[0-9] ]]; then
+          URL="https://github.com/daveymason/the-patroller/releases/download/${ACTION_REF}/patroller-linux-x86_64.tar.gz"
+          echo "Attempting fast download of prebuilt binary from ${URL}..."
+          if curl -fsSL --retry 2 --connect-timeout 10 "${URL}" -o "${BIN_DIR}/patroller.tar.gz" \
+            && tar -xzf "${BIN_DIR}/patroller.tar.gz" -C "${BIN_DIR}" \
+            && [[ -x "${BIN_PATH}" ]]; then
+            echo "Using prebuilt patroller binary (${ACTION_REF})."
+            echo "bin=${BIN_PATH}" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+          echo "Prebuilt binary unavailable for ${ACTION_REF}; falling back to cargo build."
+        fi
+
+        cargo build --release -p patroller-cli --manifest-path "${ACTION_PATH}/Cargo.toml"
+        echo "bin=${ACTION_PATH}/target/release/patroller" >> "${GITHUB_OUTPUT}"
+
+    - name: Run The Patroller
       shell: bash
       run: |
-        cargo build --release -p patroller-cli --manifest-path "${{ github.action_path }}/Cargo.toml"
-        "${{ github.action_path }}/target/release/patroller" check "${{ inputs.path }}" \
+        "${{ steps.resolve.outputs.bin }}" check "${{ inputs.path }}" \
           --format "${{ inputs.format }}" \
           --fail-on "${{ inputs.fail-on }}" \
           --output "${{ inputs.output }}"

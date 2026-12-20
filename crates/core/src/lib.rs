@@ -1,5 +1,7 @@
+pub mod config_parser;
 pub mod formatters;
 pub mod rules;
+pub mod suppressions;
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -55,6 +57,7 @@ impl Severity {
 pub enum FileKind {
     AgentMarkdown,
     McpJson,
+    McpYaml,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -115,7 +118,7 @@ pub fn compute_fingerprint(rule_id: &str, path: &str, line: usize, snippet: &str
     hex
 }
 
-/// Determine whether a path is a supported agent instruction file or MCP JSON config.
+/// Determine whether a path is a supported agent instruction file or MCP JSON/YAML config.
 pub fn detect_file_kind(path: &str) -> Option<FileKind> {
     let normalized = path.replace('\\', "/");
     let lower_full = normalized.to_ascii_lowercase();
@@ -128,21 +131,39 @@ pub fn detect_file_kind(path: &str) -> Option<FileKind> {
         | ".cursorrules"
         | "copilot-instructions.md"
         | "gemini.md" => Some(FileKind::AgentMarkdown),
-        "mcp.json" | "claude_desktop_config.json" => Some(FileKind::McpJson),
-        _ if basename.ends_with(".mcp.json") => Some(FileKind::McpJson),
+        "mcp.json" | "mcp.jsonc" | "claude_desktop_config.json" => Some(FileKind::McpJson),
+        "mcp.yaml" | "mcp.yml" | "agents.yaml" | "agent.yaml" | "agents.yml" | "agent.yml" => {
+            Some(FileKind::McpYaml)
+        }
+        _ if basename.ends_with(".mcp.json") || basename.ends_with(".mcp.jsonc") => {
+            Some(FileKind::McpJson)
+        }
+        _ if basename.ends_with(".mcp.yaml") || basename.ends_with(".mcp.yml") => {
+            Some(FileKind::McpYaml)
+        }
         _ if basename.ends_with(".instructions.md") => Some(FileKind::AgentMarkdown),
         _ if lower_full.ends_with("/.github/copilot-instructions.md") => {
             Some(FileKind::AgentMarkdown)
+        }
+        _ if lower_full.ends_with("/.vscode/mcp.json") || lower_full == ".vscode/mcp.json" => {
+            Some(FileKind::McpJson)
         }
         _ => None,
     }
 }
 
-/// Lint a single file's content using deterministic rules for its detected kind.
-/// If filename is unknown, falls back to JSON-vs-Markdown detection when content looks like JSON.
+/// Lint a single file's content using deterministic rules for its detected kind,
+/// applying any inline suppression pragmas (`patroller-disable*`, `patroller-ignore`).
+/// If filename is unknown, falls back to JSON/YAML-vs-Markdown detection.
 pub fn lint_content(path: &str, content: &str) -> Vec<Finding> {
     let kind = detect_file_kind(path).unwrap_or_else(|| {
-        if path.to_ascii_lowercase().ends_with(".json") || content.trim_start().starts_with('{') {
+        let lower = path.to_ascii_lowercase();
+        if lower.ends_with(".yaml") || lower.ends_with(".yml") {
+            FileKind::McpYaml
+        } else if lower.ends_with(".json")
+            || lower.ends_with(".jsonc")
+            || content.trim_start().starts_with('{')
+        {
             FileKind::McpJson
         } else {
             FileKind::AgentMarkdown
@@ -152,7 +173,12 @@ pub fn lint_content(path: &str, content: &str) -> Vec<Finding> {
     let mut findings = match kind {
         FileKind::AgentMarkdown => rules::lint_markdown(path, content),
         FileKind::McpJson => rules::lint_mcp_json(path, content),
+        FileKind::McpYaml => rules::lint_mcp_yaml(path, content),
     };
+
+    // Apply inline suppression pragmas parsed from the original unstripped content.
+    let suppressions = suppressions::SuppressionMap::parse(content);
+    findings.retain(|f| !suppressions.is_suppressed(&f.rule_id, f.line));
 
     // Sort deterministic: Critical -> Low, then path, then line, then rule_id.
     findings.sort_by(|a, b| {

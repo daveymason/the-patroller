@@ -1,0 +1,7 @@
+- id: patroller
+  name: The Patroller (Agent & MCP Security Linter)
+  description: Deterministically lint AI agent instruction files (AGENTS.md, CLAUDE.md, SKILL.md, .cursorrules) and MCP configs (mcp.json, *.mcp.yaml, agents.yaml)
+  entry: patroller check --format text --fail-on high
+  language: system
+  pass_filenames: true
+  files: '(^|/)(AGENTS\.md|CLAUDE\.md|SKILL\.md|GEMINI\.md|\.cursorrules|copilot-instructions\.md|.*\.instructions\.md|mcp\.jsonc?|claude_desktop_config\.json|.*\.mcp\.jsonc?|.*\.mcp\.ya?ml|agents?\.ya?ml)$'

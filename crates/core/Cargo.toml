@@ -7,7 +7,7 @@ repository.workspace = true
 description = "Pure Rust static-analysis engine for AI agent instruction files and MCP configs (WASM-safe)"
 
 [dependencies]
-regex = "1.11"
-serde = { version = "1.0", features = ["derive"] }
-serde_json = "1.0"
-sha2 = "0.10"
+regex-lite = "0.1"
+serde = { version = "1.0", default-features = false, features = ["derive", "alloc"] }
+serde_json = { version = "1.0", default-features = false, features = ["alloc"] }
+sha2 = { version = "0.10", default-features = false, features = ["force-soft-compact"] }
