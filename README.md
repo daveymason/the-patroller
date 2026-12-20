@@ -34,13 +34,13 @@ As teams ship `AGENTS.md`, `CLAUDE.md`, `.cursorrules`, and `mcp.json` into git 
 cargo build --release -p patroller-cli
 
 # Lint a directory (human-readable text output)
-./target/release/patroller ./fixtures
+./target/release/patroller check ./fixtures
 
 # Emit OASIS SARIF v2.1.0 and fail on High or Critical findings
-./target/release/patroller . --format sarif --fail-on high > patroller.sarif
+./target/release/patroller check . --format sarif --fail-on high -o patroller.sarif
 
 # Emit GitLab Code Quality JSON
-./target/release/patroller . --format gitlab > gl-code-quality-report.json
+./target/release/patroller check . --format gitlab -o gl-code-quality-report.json
 ```
 
 Exit codes: `0` (clean or below `--fail-on` threshold), `1` (findings at or above threshold), `2` (usage or I/O error).
@@ -76,7 +76,7 @@ jobs:
 patroller_lint:
   image: ghcr.io/daveymason/the-patroller:0.1.0
   script:
-    - patroller . --format gitlab --fail-on high > gl-code-quality-report.json
+    - patroller check . --format gitlab --fail-on high -o gl-code-quality-report.json
   artifacts:
     when: always
     reports:
