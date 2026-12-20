@@ -1,4 +1,8 @@
+![The Patroller — Agent & MCP Security Linter by cyberdog.ie](assets/banner.jpg)
+
 # The Patroller
+
+> Built by **[cyberdog.ie](https://cyberdog.ie)** — part of the Cyberdog DevSecOps suite alongside **[Ruby Dog](https://github.com/daveymason/ruby-dog)**.
 
 **Deterministic security linter for AI agent instruction files (`AGENTS.md`, `CLAUDE.md`, `.cursorrules`, `SKILL.md`, `GEMINI.md`) and MCP server configurations (`mcp.json`, `.vscode/mcp.json` JSONC, `claude_desktop_config.json`, `*.mcp.yaml`, `agents.yaml`).**
 
