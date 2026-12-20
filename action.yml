@@ -36,18 +36,20 @@ runs:
         OS="$(uname -s)"
         ARCH="$(uname -m)"
 
-        # Fast path: download prebuilt static binary on tagged Linux x86_64 releases
+        # Fast path: download & SHA-256 verify prebuilt static binary on tagged Linux x86_64 releases
         if [[ "${OS}" == "Linux" && "${ARCH}" == "x86_64" && "${ACTION_REF}" =~ ^v[0-9] ]]; then
-          URL="https://github.com/daveymason/the-patroller/releases/download/${ACTION_REF}/patroller-linux-x86_64.tar.gz"
-          echo "Attempting fast download of prebuilt binary from ${URL}..."
-          if curl -fsSL --retry 2 --connect-timeout 10 "${URL}" -o "${BIN_DIR}/patroller.tar.gz" \
-            && tar -xzf "${BIN_DIR}/patroller.tar.gz" -C "${BIN_DIR}" \
+          BASE_URL="https://github.com/daveymason/the-patroller/releases/download/${ACTION_REF}"
+          echo "Attempting fast download of prebuilt binary from ${BASE_URL}..."
+          if curl -fsSL --retry 2 --connect-timeout 10 "${BASE_URL}/patroller-linux-x86_64.tar.gz" -o "${BIN_DIR}/patroller-linux-x86_64.tar.gz" \
+            && curl -fsSL --retry 2 --connect-timeout 10 "${BASE_URL}/SHA256SUMS.txt" -o "${BIN_DIR}/SHA256SUMS.txt" \
+            && (cd "${BIN_DIR}" && sha256sum -c SHA256SUMS.txt) \
+            && tar -xzf "${BIN_DIR}/patroller-linux-x86_64.tar.gz" -C "${BIN_DIR}" \
             && [[ -x "${BIN_PATH}" ]]; then
-            echo "Using prebuilt patroller binary (${ACTION_REF})."
+            echo "Using SHA-256 verified prebuilt patroller binary (${ACTION_REF})."
             echo "bin=${BIN_PATH}" >> "${GITHUB_OUTPUT}"
             exit 0
           fi
-          echo "Prebuilt binary unavailable for ${ACTION_REF}; falling back to cargo build."
+          echo "Prebuilt binary unavailable or checksum failed for ${ACTION_REF}; falling back to cargo build."
         fi
 
         cargo build --release -p patroller-cli --manifest-path "${ACTION_PATH}/Cargo.toml"
@@ -55,8 +57,14 @@ runs:
 
     - name: Run The Patroller
       shell: bash
+      env:
+        PATROLLER_BIN: ${{ steps.resolve.outputs.bin }}
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_FORMAT: ${{ inputs.format }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_OUTPUT: ${{ inputs.output }}
       run: |
-        "${{ steps.resolve.outputs.bin }}" check "${{ inputs.path }}" \
-          --format "${{ inputs.format }}" \
-          --fail-on "${{ inputs.fail-on }}" \
-          --output "${{ inputs.output }}"
+        "${PATROLLER_BIN}" check "${INPUT_PATH}" \
+          --format "${INPUT_FORMAT}" \
+          --fail-on "${INPUT_FAIL_ON}" \
+          --output "${INPUT_OUTPUT}"

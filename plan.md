@@ -1,8 +1,8 @@
 # Tech Specs & Roadmap: The Patroller (Agent Harness & MCP Security Linter)
 
 > *(Formerly `agent-lint` in earlier drafts.)*
-> **Updated:** 2026-12-20 | **Current Release:** `v0.2.0` (on `main`, tagged `v0.2.0`)
-> **Verification baseline (`v0.2.0`):** `cargo test --workspace` (`17 passed, 0 failed` — 12 core + 5 CLI) · `cargo clippy --workspace -- -D warnings` (`0 warnings`) · WASM `web/pkg/patroller_wasm_bg.wasm` (`229,698 bytes` / `224.31 KB` raw, `97,620 bytes` / `95.33 KB` gzipped — **69.5% smaller** than `v0.1.0`'s `312.85 KB` gzipped, `0` `wasm-bindgen` warnings) · FatheadUI `v0.3.0` playground live-verified in headless Chrome (`1366×900` & `390×844`, light & dark, `0px` overflow, `0` console/page errors, all 4 presets + 11 rules drawer verified)
+> **Updated:** 2026-12-20 | **Current Release:** `v0.2.1` (on `main`, tagged `v0.2.1`, public at `github.com/daveymason/the-patroller`)
+> **Verification baseline (`v0.2.1`):** `cargo test --workspace` (`17 passed, 0 failed` — 12 core + 5 CLI) · `cargo clippy --workspace -- -D warnings` (`0 warnings`) · WASM `web/pkg/patroller_wasm_bg.wasm` (`224.31 KB` raw / `95.33 KB` gzipped — **69.5% smaller** than `v0.1.0`) · FatheadUI `v0.4.1` playground live at `https://daveymason.github.io/the-patroller/` · Static musl binary + GHCR `ghcr.io/daveymason/the-patroller:0.2.1` verified green on GitHub Actions
 
 A zero-dependency static-analysis engine written in pure Rust, compiled to a single native CLI binary (`patroller`, for pre-commit, GitHub Actions & GitLab CI/CD) and WebAssembly (`wasm32`) powering a **\$0 client-side browser playground built with FatheadUI `v0.3.0` + vanilla ES modules** (zero React, zero Vite, zero `node_modules`).
 
@@ -76,9 +76,9 @@ the-patroller/
 
 ---
 
-## 3. UI Architecture: Zero-Build FatheadUI `v0.3.0` + Vanilla ES Module
+## 3. UI Architecture: Zero-Build FatheadUI `v0.4.1` + Vanilla ES Module
 
-Dogfooding FatheadUI on The Patroller's playground directly drove `v0.3.0` upgrades (`.fh-ui-split`, `.fh-ui-container-wide`, `.fh-ui-textarea-code`, `.fh-ui-dropzone-sm`, `.fh-ui-toast-stack`, and mobile wrapping fixes for `.fh-ui-navbar` and `.fh-ui-button-group`), shrinking `web/styles.css` from 191 lines to **29 lines** with **0px horizontal overflow** at `390×844` mobile and `1366×900` desktop.
+Dogfooding FatheadUI on The Patroller's playground directly drove `v0.3`/`v0.4` upgrades (`.fh-ui-split`, `.fh-ui-container-wide`, `.fh-ui-textarea-code`, `.fh-ui-dropzone-sm`, `.fh-ui-toast-stack`, 19/19 WCAG AA contrast, and container-query width fixes), keeping `web/styles.css` at **29 lines** with **0px horizontal overflow** at `390×844` mobile and `1366×900` desktop.
 
 ### Local Build & Preview Commands
 ```bash
@@ -105,6 +105,42 @@ python3 -m http.server 8090 --directory web   # open http://localhost:8090
 - [x] **JSONC & YAML Config Parsing:** Added line-preserving JSONC stripping (`.vscode/mcp.json`, comments, trailing commas) and zero-dependency YAML config parsing (`*.mcp.yaml`, `*.mcp.yml`, `agents.yaml`, `agent.yaml`).
 - [x] **New Rules (`PT005`, `PT105`, `PT106`):** Remote prompt URL imports, unauthenticated remote HTTP/SSE or `0.0.0.0` MCP URLs, and MCP tool/server description poisoning (directives + hidden zero-width/bidi Unicode).
 
-### Planned for `v0.3.0`
-- [ ] **Ruby Dog `0.5` Integration Test:** Verify `patroller check . --format sarif` ingests cleanly into Ruby Dog's compliance dashboard as an *"AI Agent & MCP Security"* control.
-- [ ] **macOS & ARM64 Release Binaries:** Extend `.github/workflows/release.yml` with `aarch64-unknown-linux-musl` and `aarch64-apple-darwin` release tarballs + Homebrew tap formula.
+### Planned for `v0.3.0` (Updated Next Steps)
+- [ ] **Direct Ruby Dog `v0.6` Embedded Integration:** Embed `ghcr.io/daveymason/the-patroller:0.2.1` inside Ruby Dog's `Dockerfile` so Ruby Dog scans `AGENTS.md` / `mcp.json` directly alongside lockfiles.
+- [ ] **Multi-Platform Release Binaries + Package Managers:** Extend `.github/workflows/release.yml` with `aarch64-unknown-linux-musl`, `aarch64-apple-darwin`, `x86_64-apple-darwin`, and Windows binaries + Homebrew tap & `cargo binstall` metadata.
+- [ ] **CLI File Size Cap & Symlink Guard (`PT-SEC-1`):** Add a configurable max file size (default `2 MB`) in `crates/cli/src/main.rs` before `fs::read_to_string` to prevent OOM on huge generated files.
+- [ ] **Custom Org Policy File (`.patroller.toml` / `.patroller.yml`):** Allow teams to disable/re-rank rules, add org-specific secret regexes, or allowlist internal MCP registries.
+- [ ] **Automated Playground Headless Chrome Check in CI:** Run the headless Chrome playground verification inside `.github/workflows/ci.yml` on every PR.
+
+---
+
+## 5. Post-v0.2.1 Extensive Code & Security Review (2026-12-20)
+
+### A. Security Strengths Verified
+- **Zero `unsafe` Rust** across all 3 crates (`core`, `cli`, `wasm`); zero runtime `.unwrap()` in `src/` (only compile-time constant regex `.expect(...)` inside `OnceLock`).
+- **Linear-time regex engine (`regex-lite`):** Uses NFA/DFA finite-automata matching — **immune to catastrophic backtracking (ReDoS)** by construction!
+- **Zero XSS in Web Playground (`web/app.js`):** 100% DOM API (`createElement` + `textContent`) with zero `innerHTML` / `eval` sinks; 100% client-side execution with zero network egress.
+- **Minimal Attack Surface:** Pure static musl binary in `FROM scratch` Docker image (no shell, no libc, no package manager).
+
+### B. Security Findings Caught & Fixed Today
+1. **GitHub Actions Script Injection + Unverified Binary Download (`action.yml`) — Medium [FIXED]:** Replaced direct `${{ inputs.* }}` interpolation inside `run:` with safe `env:` variable bindings, and added mandatory `SHA256SUMS.txt` verification (`sha256sum -c`) before executing the downloaded prebuilt binary.
+2. **Musl Static Docker Build (`Dockerfile`) — High [FIXED in `v0.2.1`]:** Passed explicit `--target $(rustc -vV | awk '/^host:/ {print $2}')` so proc-macros (`clap_derive`) compile dynamically while the final `patroller` binary links statically for `FROM scratch`.
+3. **FatheadUI `v0.4.1` Synced [FIXED]:** Synced WCAG-AA + container-width-fixed `fathead-ui.min.css` into `web/`.
+
+### C. Remaining Residual Risks & Code Quality Notes
+| ID | Severity | Finding | Where | Next Action |
+| :---: | :---: | :--- | :--- | :--- |
+| **PT-SEC-1** | **Low** | **No Max File Size Guard in CLI `fs::read_to_string`:** A multi-hundred-MB `.json`/`.md` file matching a scanned filename could cause high memory usage in CI. | `crates/cli/src/main.rs` | Skip/warn files > `2 MB` via `fs::metadata(&file)?.len()` before reading (`v0.3`). |
+| **PT-SEC-2** | **Low** | **Minimal Custom YAML Parser:** Hand-rolled YAML parser covers standard MCP/agent maps & lists, but complex YAML anchors/multiline folded blocks (`>`, `|`) could be partially skipped. | `crates/core/src/config_parser.rs` | Add fuzz/edge-case tests for multiline YAML strings & nested maps (`v0.3`). |
+| **PT-SEC-3** | **Low** | **GitHub Actions Pinned by Major Tag (`@v4`):** Standard practice, though high-assurance consumers prefer full commit SHAs + `SECURITY.md`. | `.github/workflows/*.yml` | Pin third-party actions to commit SHAs + add `SECURITY.md`. |
+
+---
+
+## 6. The Patroller Stop-Gap Analysis (What Stops Broad Enterprise / Developer Adoption Today?)
+
+The Patroller `v0.2.1` is **production-usable today** for GitHub Actions, GitLab CI, Docker, and browser try-outs. Four concrete stop-gaps remain for broad adoption:
+
+1. **Cross-Platform Prebuilt Installers:** Today prebuilt binaries are Linux `x86_64` musl only; macOS Apple Silicon (`brew install daveymason/tap/patroller`) and Linux `arm64` runners still compile via Cargo or run Docker.
+2. **Custom Organization Policy Config (`.patroller.toml`):** Enterprises want to set org-wide severity overrides, custom internal token prefixes, and approved MCP registries without littering files with inline suppression comments.
+3. **Auto-Fix (`patroller fix`) / Suggested Diffs:** Developers adopt linters 3x faster when `--fix` can automatically pin `npx` versions, strip zero-width chars, or scaffold missing `annotations` blocks.
+4. **IDE / Editor Real-Time Feedback:** A tiny VS Code / Cursor extension (calling the `95 KB` WASM bundle directly!) would surface `PT001`–`PT106` squigglies while editing `AGENTS.md` / `mcp.json`, before code even hits CI.
