@@ -10,23 +10,23 @@
 </head>
 <body class="fh-ui" data-theme="light">
   <header class="fh-ui-navbar">
-    <div class="pt-row pt-gap-sm">
+    <div class="fh-ui-flex fh-ui-items-center fh-ui-gap-sm fh-ui-flex-wrap">
       <strong class="pt-brand">🛡️ The Patroller</strong>
       <span class="fh-ui-code">v0.1.0</span>
       <span class="fh-ui-badge success" title="Compiled Rust engine running locally in WebAssembly">🔒 100% In-Browser WASM</span>
     </div>
-    <div class="pt-row pt-gap-sm">
+    <div class="fh-ui-flex fh-ui-items-center fh-ui-gap-sm">
       <button type="button" class="fh-ui-button fh-ui-button-sm ghost" popovertarget="rules-drawer">Rules (8)</button>
       <button type="button" id="theme-toggle" class="fh-ui-button fh-ui-button-sm ghost" aria-label="Toggle color theme">🌙 Dark</button>
     </div>
   </header>
 
   <aside id="rules-drawer" popover class="fh-ui-drawer-panel" aria-label="Rule Reference">
-    <div class="pt-row pt-between pt-mb-sm">
+    <div class="fh-ui-flex fh-ui-items-center fh-ui-justify-between pt-mb-sm">
       <h3>Patroller Rules</h3>
       <button type="button" class="fh-ui-button fh-ui-button-sm ghost" popovertarget="rules-drawer" popovertargetaction="hide">✕</button>
     </div>
-    <p class="pt-muted pt-mb-md">Deterministic Rust checks — zero LLM calls, zero data leaves your browser.</p>
+    <p class="fh-ui-text-muted pt-mb-md">Deterministic Rust checks — zero LLM calls, zero data leaves your browser.</p>
     <div class="fh-ui-list-group">
       <div class="fh-ui-list-item"><span><strong>PT001</strong> Hardcoded secrets</span><span class="fh-ui-badge fh-ui-badge-critical">Critical</span></div>
       <div class="fh-ui-list-item"><span><strong>PT002</strong> Prompt injection / hidden HTML</span><span class="fh-ui-badge fh-ui-badge-high">High</span></div>
@@ -43,18 +43,18 @@
     </div>
   </aside>
 
-  <main class="fh-ui-container pt-container-wide">
-    <section class="pt-hero">
+  <main class="fh-ui-container fh-ui-container-wide">
+    <section class="fh-ui-flex fh-ui-justify-between fh-ui-flex-wrap fh-ui-gap-md pt-mb-md">
       <div>
         <h1 class="pt-title">AI Agent Harness &amp; MCP Security Linter</h1>
-        <p class="pt-muted">Inspect <span class="fh-ui-code">AGENTS.md</span>, <span class="fh-ui-code">CLAUDE.md</span>, <span class="fh-ui-code">.cursorrules</span>, and <span class="fh-ui-code">mcp.json</span> in real time. Export OASIS SARIF v2.1.0 or GitLab Code Quality JSON.</p>
+        <p class="fh-ui-text-muted">Inspect <span class="fh-ui-code">AGENTS.md</span>, <span class="fh-ui-code">CLAUDE.md</span>, <span class="fh-ui-code">.cursorrules</span>, and <span class="fh-ui-code">mcp.json</span> in real time. Export OASIS SARIF v2.1.0 or GitLab Code Quality JSON.</p>
       </div>
-      <div id="engine-status" class="fh-ui-badge secondary">Loading WASM…</div>
+      <div id="engine-status" class="fh-ui-badge secondary" style="align-self:flex-start;">Loading WASM…</div>
     </section>
 
     <section class="fh-ui-card pt-toolbar-card">
-      <div class="pt-toolbar">
-        <div class="pt-row pt-gap-sm pt-wrap">
+      <div class="fh-ui-flex fh-ui-items-center fh-ui-justify-between fh-ui-flex-wrap fh-ui-gap-sm">
+        <div class="fh-ui-flex fh-ui-items-center fh-ui-flex-wrap fh-ui-gap-sm">
           <span class="pt-label">Presets:</span>
           <div class="fh-ui-button-group" role="group" aria-label="Sample fixtures">
             <button type="button" class="fh-ui-button fh-ui-button-sm" data-preset="vuln-agents">Vulnerable AGENTS.md</button>
@@ -63,7 +63,7 @@
             <button type="button" class="fh-ui-button fh-ui-button-sm ghost" data-preset="safe-mcp">Hardened mcp.json</button>
           </div>
         </div>
-        <div class="pt-row pt-gap-sm">
+        <div class="fh-ui-flex fh-ui-items-center fh-ui-gap-sm">
           <label for="filename-select" class="pt-label">File type:</label>
           <select id="filename-select" class="fh-ui-select fh-ui-select-sm" aria-label="Target filename">
             <option value="AGENTS.md">AGENTS.md</option>
@@ -77,22 +77,22 @@
       </div>
     </section>
 
-    <div class="pt-workspace">
+    <div class="fh-ui-split">
       <!-- Left: Editor & File Dropzone -->
       <section class="fh-ui-card pt-pane">
-        <div class="pt-row pt-between pt-mb-sm">
+        <div class="fh-ui-flex fh-ui-items-center fh-ui-justify-between pt-mb-sm">
           <h2 class="pt-pane-title">Source File</h2>
-          <span id="editor-meta" class="pt-muted pt-mono">AGENTS.md · 0 lines</span>
+          <span id="editor-meta" class="fh-ui-text-muted fh-ui-mono pt-meta">AGENTS.md · 0 lines</span>
         </div>
 
-        <label id="dropzone" class="fh-ui-dropzone pt-dropzone-sm" for="file-input">
+        <label id="dropzone" class="fh-ui-dropzone fh-ui-dropzone-sm pt-mb-sm" for="file-input">
           <input id="file-input" type="file" accept=".md,.txt,.json,.mdc,.cursorrules" hidden />
           <span>📄 Drop an <span class="fh-ui-code">AGENTS.md</span> or <span class="fh-ui-code">mcp.json</span> here, or <strong>browse</strong> (stays local)</span>
         </label>
 
         <textarea
           id="source-editor"
-          class="fh-ui-textarea pt-code-editor"
+          class="fh-ui-textarea fh-ui-textarea-code pt-editor-height"
           spellcheck="false"
           autocomplete="off"
           aria-label="Agent instruction or MCP JSON content"
@@ -102,26 +102,26 @@
 
       <!-- Right: Stats, Filters & Zero-JS Tabbed Results -->
       <section class="fh-ui-card pt-pane">
-        <div class="fh-ui-stat-grid pt-stats">
+        <div class="fh-ui-stat-grid pt-mb-md">
           <div class="fh-ui-stat">
             <div id="count-total" class="fh-ui-stat-value">0</div>
             <div class="fh-ui-stat-label">Findings</div>
           </div>
           <div class="fh-ui-stat">
-            <div id="count-critical" class="fh-ui-stat-value pt-sev-critical">0</div>
+            <div id="count-critical" class="fh-ui-stat-value fh-ui-text-error">0</div>
             <div class="fh-ui-stat-label">Critical</div>
           </div>
           <div class="fh-ui-stat">
-            <div id="count-high" class="fh-ui-stat-value pt-sev-high">0</div>
+            <div id="count-high" class="fh-ui-stat-value fh-ui-text-warning">0</div>
             <div class="fh-ui-stat-label">High</div>
           </div>
           <div class="fh-ui-stat">
-            <div id="count-medium" class="fh-ui-stat-value pt-sev-medium">0</div>
+            <div id="count-medium" class="fh-ui-stat-value fh-ui-text-primary">0</div>
             <div class="fh-ui-stat-label">Medium</div>
           </div>
         </div>
 
-        <div class="pt-row pt-gap-sm pt-wrap pt-mb-md" role="group" aria-label="Filter by severity">
+        <div class="fh-ui-flex fh-ui-flex-wrap fh-ui-gap-xs pt-mb-md" role="group" aria-label="Filter by severity">
           <label class="fh-ui-chip"><input type="checkbox" class="sev-filter" value="critical" checked /> Critical</label>
           <label class="fh-ui-chip"><input type="checkbox" class="sev-filter" value="high" checked /> High</label>
           <label class="fh-ui-chip"><input type="checkbox" class="sev-filter" value="medium" checked /> Medium</label>
@@ -148,7 +148,7 @@
               <div class="fh-ui-code-block">
                 <div class="fh-ui-code-block-header">
                   <span>patroller.sarif (GitHub Code Scanning)</span>
-                  <div class="pt-row pt-gap-xs">
+                  <div class="fh-ui-flex fh-ui-gap-xs">
                     <button type="button" id="copy-sarif" class="fh-ui-button fh-ui-button-sm ghost">Copy</button>
                     <button type="button" id="download-sarif" class="fh-ui-button fh-ui-button-sm">Download</button>
                   </div>
@@ -161,7 +161,7 @@
               <div class="fh-ui-code-block">
                 <div class="fh-ui-code-block-header">
                   <span>gl-code-quality-report.json (GitLab CI)</span>
-                  <div class="pt-row pt-gap-xs">
+                  <div class="fh-ui-flex fh-ui-gap-xs">
                     <button type="button" id="copy-gitlab" class="fh-ui-button fh-ui-button-sm ghost">Copy</button>
                     <button type="button" id="download-gitlab" class="fh-ui-button fh-ui-button-sm">Download</button>
                   </div>
@@ -175,7 +175,7 @@
     </div>
   </main>
 
-  <div id="toast-region" class="pt-toast-stack" role="status" aria-live="polite"></div>
+  <div id="toast-region" class="fh-ui-toast-stack" role="region" aria-label="Notifications" aria-live="polite"></div>
 
   <script type="module" src="./app.js"></script>
 </body>

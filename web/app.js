@@ -109,7 +109,7 @@ let debounceId = null;
 
 function showToast(message) {
   const item = document.createElement("div");
-  item.className = "pt-toast-item";
+  item.className = "fh-ui-toast-item success";
   item.textContent = message;
   els.toastRegion.appendChild(item);
   window.setTimeout(() => item.remove(), 2600);
@@ -198,10 +198,10 @@ function renderFindings(report) {
     card.className = variant ? `fh-ui-callout ${variant}` : "fh-ui-callout";
 
     const head = document.createElement("div");
-    head.className = "pt-finding-head";
+    head.className = "fh-ui-flex fh-ui-items-center fh-ui-justify-between fh-ui-flex-wrap fh-ui-gap-xs pt-mb-sm";
 
     const left = document.createElement("div");
-    left.className = "pt-row pt-gap-xs";
+    left.className = "fh-ui-flex fh-ui-items-center fh-ui-gap-xs";
 
     const sevBadge = document.createElement("span");
     sevBadge.className = badgeClass(sev);
@@ -214,7 +214,7 @@ function renderFindings(report) {
     left.append(sevBadge, ruleBadge);
 
     const loc = document.createElement("span");
-    loc.className = "pt-muted pt-mono";
+    loc.className = "fh-ui-text-muted fh-ui-mono pt-meta";
     loc.textContent = `${f.path}:${f.line}`;
 
     head.append(left, loc);
