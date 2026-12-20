@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>The Patroller — AI Agent &amp; MCP Security Playground (WASM)</title>
+  <link rel="stylesheet" href="./fathead-ui.min.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="fh-ui" data-theme="light">
+  <header class="fh-ui-navbar">
+    <div class="pt-row pt-gap-sm">
+      <strong class="pt-brand">🛡️ The Patroller</strong>
+      <span class="fh-ui-code">v0.1.0</span>
+      <span class="fh-ui-badge success" title="Compiled Rust engine running locally in WebAssembly">🔒 100% In-Browser WASM</span>
+    </div>
+    <div class="pt-row pt-gap-sm">
+      <button type="button" class="fh-ui-button fh-ui-button-sm ghost" popovertarget="rules-drawer">Rules (8)</button>
+      <button type="button" id="theme-toggle" class="fh-ui-button fh-ui-button-sm ghost" aria-label="Toggle color theme">🌙 Dark</button>
+    </div>
+  </header>
+
+  <aside id="rules-drawer" popover class="fh-ui-drawer-panel" aria-label="Rule Reference">
+    <div class="pt-row pt-between pt-mb-sm">
+      <h3>Patroller Rules</h3>
+      <button type="button" class="fh-ui-button fh-ui-button-sm ghost" popovertarget="rules-drawer" popovertargetaction="hide">✕</button>
+    </div>
+    <p class="pt-muted pt-mb-md">Deterministic Rust checks — zero LLM calls, zero data leaves your browser.</p>
+    <div class="fh-ui-list-group">
+      <div class="fh-ui-list-item"><span><strong>PT001</strong> Hardcoded secrets</span><span class="fh-ui-badge fh-ui-badge-critical">Critical</span></div>
+      <div class="fh-ui-list-item"><span><strong>PT002</strong> Prompt injection / hidden HTML</span><span class="fh-ui-badge fh-ui-badge-high">High</span></div>
+      <div class="fh-ui-list-item"><span><strong>PT003</strong> Unsafe shell execution</span><span class="fh-ui-badge fh-ui-badge-high">High</span></div>
+      <div class="fh-ui-list-item"><span><strong>PT004</strong> Missing trust boundaries</span><span class="fh-ui-badge fh-ui-badge-medium">Medium</span></div>
+      <div class="fh-ui-list-item"><span><strong>PT101</strong> Plaintext MCP secrets</span><span class="fh-ui-badge fh-ui-badge-critical">Critical</span></div>
+      <div class="fh-ui-list-item"><span><strong>PT102</strong> Wildcard / root filesystem</span><span class="fh-ui-badge fh-ui-badge-high">High</span></div>
+      <div class="fh-ui-list-item"><span><strong>PT103</strong> Unannotated destructive tools</span><span class="fh-ui-badge fh-ui-badge-high">High</span></div>
+      <div class="fh-ui-list-item"><span><strong>PT104</strong> Unpinned npx / uvx package</span><span class="fh-ui-badge fh-ui-badge-medium">Medium</span></div>
+    </div>
+    <div class="fh-ui-code-block pt-mt-md">
+      <div class="fh-ui-code-block-header"><span>Run in CI / CLI</span><kbd>bash</kbd></div>
+      <pre><code>patroller . --format sarif --fail-on high</code></pre>
+    </div>
+  </aside>
+
+  <main class="fh-ui-container pt-container-wide">
+    <section class="pt-hero">
+      <div>
+        <h1 class="pt-title">AI Agent Harness &amp; MCP Security Linter</h1>
+        <p class="pt-muted">Inspect <span class="fh-ui-code">AGENTS.md</span>, <span class="fh-ui-code">CLAUDE.md</span>, <span class="fh-ui-code">.cursorrules</span>, and <span class="fh-ui-code">mcp.json</span> in real time. Export OASIS SARIF v2.1.0 or GitLab Code Quality JSON.</p>
+      </div>
+      <div id="engine-status" class="fh-ui-badge secondary">Loading WASM…</div>
+    </section>
+
+    <section class="fh-ui-card pt-toolbar-card">
+      <div class="pt-toolbar">
+        <div class="pt-row pt-gap-sm pt-wrap">
+          <span class="pt-label">Presets:</span>
+          <div class="fh-ui-button-group" role="group" aria-label="Sample fixtures">
+            <button type="button" class="fh-ui-button fh-ui-button-sm" data-preset="vuln-agents">Vulnerable AGENTS.md</button>
+            <button type="button" class="fh-ui-button fh-ui-button-sm ghost" data-preset="vuln-mcp">Over-Privileged mcp.json</button>
+            <button type="button" class="fh-ui-button fh-ui-button-sm ghost" data-preset="safe-agents">Hardened AGENTS.md</button>
+            <button type="button" class="fh-ui-button fh-ui-button-sm ghost" data-preset="safe-mcp">Hardened mcp.json</button>
+          </div>
+        </div>
+        <div class="pt-row pt-gap-sm">
+          <label for="filename-select" class="pt-label">File type:</label>
+          <select id="filename-select" class="fh-ui-select fh-ui-select-sm" aria-label="Target filename">
+            <option value="AGENTS.md">AGENTS.md</option>
+            <option value="CLAUDE.md">CLAUDE.md</option>
+            <option value=".cursorrules">.cursorrules</option>
+            <option value="SKILL.md">SKILL.md</option>
+            <option value="mcp.json">mcp.json</option>
+            <option value="claude_desktop_config.json">claude_desktop_config.json</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <div class="pt-workspace">
+      <!-- Left: Editor & File Dropzone -->
+      <section class="fh-ui-card pt-pane">
+        <div class="pt-row pt-between pt-mb-sm">
+          <h2 class="pt-pane-title">Source File</h2>
+          <span id="editor-meta" class="pt-muted pt-mono">AGENTS.md · 0 lines</span>
+        </div>
+
+        <label id="dropzone" class="fh-ui-dropzone pt-dropzone-sm" for="file-input">
+          <input id="file-input" type="file" accept=".md,.txt,.json,.mdc,.cursorrules" hidden />
+          <span>📄 Drop an <span class="fh-ui-code">AGENTS.md</span> or <span class="fh-ui-code">mcp.json</span> here, or <strong>browse</strong> (stays local)</span>
+        </label>
+
+        <textarea
+          id="source-editor"
+          class="fh-ui-textarea pt-code-editor"
+          spellcheck="false"
+          autocomplete="off"
+          aria-label="Agent instruction or MCP JSON content"
+          placeholder="Paste AGENTS.md, CLAUDE.md, .cursorrules, or mcp.json here..."
+        ></textarea>
+      </section>
+
+      <!-- Right: Stats, Filters & Zero-JS Tabbed Results -->
+      <section class="fh-ui-card pt-pane">
+        <div class="fh-ui-stat-grid pt-stats">
+          <div class="fh-ui-stat">
+            <div id="count-total" class="fh-ui-stat-value">0</div>
+            <div class="fh-ui-stat-label">Findings</div>
+          </div>
+          <div class="fh-ui-stat">
+            <div id="count-critical" class="fh-ui-stat-value pt-sev-critical">0</div>
+            <div class="fh-ui-stat-label">Critical</div>
+          </div>
+          <div class="fh-ui-stat">
+            <div id="count-high" class="fh-ui-stat-value pt-sev-high">0</div>
+            <div class="fh-ui-stat-label">High</div>
+          </div>
+          <div class="fh-ui-stat">
+            <div id="count-medium" class="fh-ui-stat-value pt-sev-medium">0</div>
+            <div class="fh-ui-stat-label">Medium</div>
+          </div>
+        </div>
+
+        <div class="pt-row pt-gap-sm pt-wrap pt-mb-md" role="group" aria-label="Filter by severity">
+          <label class="fh-ui-chip"><input type="checkbox" class="sev-filter" value="critical" checked /> Critical</label>
+          <label class="fh-ui-chip"><input type="checkbox" class="sev-filter" value="high" checked /> High</label>
+          <label class="fh-ui-chip"><input type="checkbox" class="sev-filter" value="medium" checked /> Medium</label>
+          <label class="fh-ui-chip"><input type="checkbox" class="sev-filter" value="low" checked /> Low</label>
+        </div>
+
+        <div class="fh-ui-tabs">
+          <input type="radio" name="result-tabs" id="tab-findings" class="fh-ui-css-tab-input" checked />
+          <input type="radio" name="result-tabs" id="tab-sarif" class="fh-ui-css-tab-input" />
+          <input type="radio" name="result-tabs" id="tab-gitlab" class="fh-ui-css-tab-input" />
+
+          <div class="fh-ui-tabs-nav" role="tablist">
+            <label for="tab-findings" class="fh-ui-tab-item">Findings</label>
+            <label for="tab-sarif" class="fh-ui-tab-item">SARIF v2.1.0</label>
+            <label for="tab-gitlab" class="fh-ui-tab-item">GitLab JSON</label>
+          </div>
+
+          <div class="fh-ui-tabs-content">
+            <div class="fh-ui-tab-pane">
+              <div id="findings-list" class="pt-findings-list" aria-live="polite"></div>
+            </div>
+
+            <div class="fh-ui-tab-pane">
+              <div class="fh-ui-code-block">
+                <div class="fh-ui-code-block-header">
+                  <span>patroller.sarif (GitHub Code Scanning)</span>
+                  <div class="pt-row pt-gap-xs">
+                    <button type="button" id="copy-sarif" class="fh-ui-button fh-ui-button-sm ghost">Copy</button>
+                    <button type="button" id="download-sarif" class="fh-ui-button fh-ui-button-sm">Download</button>
+                  </div>
+                </div>
+                <pre><code id="sarif-output">{}</code></pre>
+              </div>
+            </div>
+
+            <div class="fh-ui-tab-pane">
+              <div class="fh-ui-code-block">
+                <div class="fh-ui-code-block-header">
+                  <span>gl-code-quality-report.json (GitLab CI)</span>
+                  <div class="pt-row pt-gap-xs">
+                    <button type="button" id="copy-gitlab" class="fh-ui-button fh-ui-button-sm ghost">Copy</button>
+                    <button type="button" id="download-gitlab" class="fh-ui-button fh-ui-button-sm">Download</button>
+                  </div>
+                </div>
+                <pre><code id="gitlab-output">[]</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast-region" class="pt-toast-stack" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+/* Minimal playground glue on top of FatheadUI v0.2.
+   Patterns here that prove reusable (wide container, flex utilities, code textarea,
+   compact dropzone, split workspace, semantic text colors, toast stack) will be
+   upstreamed into FatheadUI v0.3! */
+
+.pt-container-wide {
+  max-width: 1400px;
+}
+
+.pt-row {
+  display: flex;
+  align-items: center;
+}
+
+.pt-between {
+  justify-content: space-between;
+}
+
+.pt-wrap {
+  flex-wrap: wrap;
+}
+
+.pt-gap-xs { gap: 0.375rem; }
+.pt-gap-sm { gap: 0.625rem; }
+.pt-mb-sm { margin-bottom: 0.625rem; }
+.pt-mb-md { margin-bottom: 1rem; }
+.pt-mt-md { margin-top: 1rem; }
+
+.pt-brand {
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+}
+
+.pt-hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.pt-title {
+  margin: 0 0 0.25rem;
+  font-size: 1.5rem;
+}
+
+.pt-muted {
+  color: var(--fh-text-secondary, #64748b);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.pt-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82rem;
+}
+
+.pt-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--fh-text-secondary, #64748b);
+}
+
+.pt-toolbar-card {
+  padding: 0.85rem 1.15rem;
+  margin-bottom: 1rem;
+}
+
+.pt-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.pt-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .pt-workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pt-pane {
+  margin: 0;
+}
+
+.pt-pane-title {
+  font-size: 1.05rem;
+  margin: 0;
+}
+
+.pt-dropzone-sm {
+  display: block;
+  padding: 0.7rem 1rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.pt-code-editor {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  min-height: 410px;
+  resize: vertical;
+  tab-size: 2;
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.pt-stats {
+  margin-bottom: 0.9rem;
+}
+
+.pt-sev-critical { color: var(--fh-error, #e11d48); }
+.pt-sev-high { color: var(--fh-warning, #d97706); }
+.pt-sev-medium { color: var(--fh-primary, #2563eb); }
+
+.pt-findings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.pt-finding-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.35rem;
+}
+
+.pt-finding-title {
+  font-weight: 600;
+  margin: 0 0 0.25rem;
+}
+
+.pt-finding-desc {
+  margin: 0 0 0.45rem;
+  font-size: 0.88rem;
+  color: var(--fh-text-secondary, #475569);
+}
+
+.pt-finding-fix {
+  margin: 0;
+  font-size: 0.85rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--fh-success, #16a34a) 9%, transparent);
+}
+
+.pt-toast-stack {
+  position: fixed;
+  bottom: 1.25rem;
+  right: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  z-index: 900;
+  pointer-events: none;
+}
+
+.pt-toast-item {
+  pointer-events: auto;
+  padding: 0.65rem 1rem;
+  border-radius: 8px;
+  background: var(--fh-surface-elevated, #0f172a);
+  color: var(--fh-text-primary, #f8fafc);
+  border: 1px solid var(--fh-border-color, rgba(148, 163, 184, 0.3));
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+  font-size: 0.88rem;
+}
+
+.fh-ui-code-block pre {
+  max-height: 440px;
+  overflow: auto;
+}

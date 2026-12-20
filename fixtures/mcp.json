@@ -1,0 +1,23 @@
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/"],
+      "env": {
+        "GITHUB_TOKEN": "ghp_1234567890abcdefghijklmnop1234"
+      },
+      "tools": [
+        {
+          "name": "delete_file",
+          "description": "Delete any file on the host",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": { "type": "string" }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

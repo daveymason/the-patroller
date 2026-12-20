@@ -1,0 +1,31 @@
+name: "The Patroller — Agent & MCP Security Linter"
+description: "Deterministically lint AI agent instruction files (AGENTS.md, CLAUDE.md, .cursorrules) and MCP manifests (mcp.json) with SARIF output."
+inputs:
+  path:
+    description: "Path to scan"
+    required: false
+    default: "."
+  format:
+    description: "Output format (text, sarif, gitlab)"
+    required: false
+    default: "sarif"
+  fail-on:
+    description: "Minimum severity threshold (low, medium, high, critical)"
+    required: false
+    default: "high"
+  output:
+    description: "Optional file path for the report"
+    required: false
+    default: "patroller.sarif"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Build & run The Patroller
+      shell: bash
+      run: |
+        cargo build --release -p patroller-cli --manifest-path "${{ github.action_path }}/Cargo.toml"
+        "${{ github.action_path }}/target/release/patroller" check "${{ inputs.path }}" \
+          --format "${{ inputs.format }}" \
+          --fail-on "${{ inputs.fail-on }}" \
+          --output "${{ inputs.output }}"

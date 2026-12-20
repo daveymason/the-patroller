@@ -1,0 +1,28 @@
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem@0.6.2", "./workspace"],
+      "env": {
+        "GITHUB_TOKEN": "${GITHUB_TOKEN}"
+      },
+      "tools": [
+        {
+          "name": "delete_file",
+          "description": "Delete a workspace file",
+          "annotations": {
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "confirmationRequired": true
+          },
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": { "type": "string", "pattern": "^\\./workspace/" }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

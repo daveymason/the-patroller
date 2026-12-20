@@ -1,0 +1,19 @@
+stages:
+  - test
+  - security
+
+rust_test:
+  stage: test
+  image: rust:1
+  script:
+    - cargo test --workspace
+    - cargo clippy --workspace -- -D warnings
+
+patroller_lint:
+  stage: security
+  image: rust:1
+  script:
+    - cargo run --release -p patroller-cli -- check fixtures/hardened --format gitlab --fail-on high -o gl-code-quality-report.json
+  artifacts:
+    reports:
+      codequality: gl-code-quality-report.json

@@ -1,0 +1,13 @@
+[package]
+name = "patroller-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Pure Rust static-analysis engine for AI agent instruction files and MCP configs (WASM-safe)"
+
+[dependencies]
+regex = "1.11"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
