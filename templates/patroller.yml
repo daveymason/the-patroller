@@ -8,7 +8,7 @@ spec:
       options: ["low", "medium", "high", "critical"]
       description: "Minimum severity threshold to fail the pipeline"
     version:
-      default: "0.2.2"
+      default: "0.3.0"
       description: "The Patroller container image tag"
     stage:
       default: "test"

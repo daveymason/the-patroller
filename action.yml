@@ -3,7 +3,7 @@ author: "daveymason"
 description: "Deterministically lint AI agent files (AGENTS.md, CLAUDE.md, .cursorrules, SKILL.md) and MCP manifests with SARIF."
 branding:
   icon: "shield"
-  color: "blue"
+  color: "yellow"
 inputs:
   path:
     description: "Path to scan"

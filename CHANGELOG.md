@@ -2,13 +2,17 @@
 
 All notable changes to The Patroller are documented in this file.
 
-## [Unreleased]
+## [0.3.0] - 2026-12-21
 
 ### Added
 - Multi-OS release matrix in `.github/workflows/release.yml` building verified static binaries for Linux (`x86_64` musl), macOS (`arm64`, `x86_64`), and Windows (`x86_64`) with unified `SHA256SUMS.txt`.
 - GitLab CI/CD component (`templates/patroller.yml`).
 - 8-platform CI/CD Integrations Hub and IDE SARIF guide in `web/index.html`.
-- Ruby Dog (`daveymason/ruby-dog@v0.6.0`) dependency self-audit in `.github/workflows/ci.yml`.
+- **The Guardian** (`daveymason/the-guardian`) dependency self-audit and Patroller self-scan in `.github/workflows/ci.yml`.
+
+### Changed
+- Aligned `web/` playground and GitHub Action branding to the official **cyberdog.ie Obsidian & Gold** theme (`Fathead UI v0.7.0` + `cyberdog-theme.min.css`) and updated official Patroller icons and banner.
+- Updated ecosystem links and SARIF upload references from Ruby Dog to **The Guardian** (`daveymason/the-guardian`).
 
 ## [0.2.2] - 2026-12-20
 

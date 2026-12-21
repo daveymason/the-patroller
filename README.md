@@ -1,8 +1,8 @@
 ![The Patroller: Agent & MCP Security Linter by cyberdog.ie](web/banner.jpg)
 
-# The Patroller (`v0.2.2`)
+# The Patroller (`v0.3.0`)
 
-> Built by **[cyberdog.ie](https://cyberdog.ie)**, paired with **[Ruby Dog](https://github.com/daveymason/ruby-dog)** for dependency vulnerability auditing and EU compliance.
+> Built by **[cyberdog.ie](https://cyberdog.ie)**, paired with **[The Guardian](https://github.com/daveymason/the-guardian)** for dependency vulnerability auditing and EU compliance.
 
 The Patroller scans AI agent instruction files and MCP tool configs for leaked API keys, hidden prompt injections, unsafe shell commands, and overly broad filesystem permissions before they get merged.
 
@@ -19,7 +19,7 @@ The Patroller scans AI agent instruction files and MCP tool configs for leaked A
 
 ---
 
-## Rules (`v0.2.2` - 11 Deterministic Rules)
+## Rules (`v0.3.0` - 11 Deterministic Rules)
 
 | Rule | Target | Severity | What It Catches |
 | --- | --- | --- | --- |
@@ -39,7 +39,7 @@ The Patroller scans AI agent instruction files and MCP tool configs for leaked A
 
 ## Quickstart: GitHub Actions (SARIF Code Scanning)
 
-On tagged releases (`@v0.2.2`), the action downloads the SHA-256 verified prebuilt Linux `x86_64` static binary directly from GitHub Releases (falling back to `cargo build --release` on untagged branches).
+On tagged releases (`@v0.3.0`), the action downloads the SHA-256 verified prebuilt Linux `x86_64` static binary directly from GitHub Releases (falling back to `cargo build --release` on untagged branches).
 
 ```yaml
 name: The Patroller
@@ -53,7 +53,7 @@ jobs:
       security-events: write
     steps:
       - uses: actions/checkout@v4
-      - uses: daveymason/the-patroller@v0.2.2
+      - uses: daveymason/the-patroller@v0.3.0
         with:
           path: "."
           format: "sarif"
@@ -71,7 +71,7 @@ Use the reusable GitLab CI/CD component in [`templates/patroller.yml`](templates
 
 ```yaml
 patroller_lint:
-  image: ghcr.io/daveymason/the-patroller:0.2.2
+  image: ghcr.io/daveymason/the-patroller:0.3.0
   script:
     - patroller check . --format gitlab --fail-on high -o gl-code-quality-report.json
   artifacts:
@@ -123,7 +123,7 @@ Install `patroller` on your `PATH`, then add to `.pre-commit-config.yaml`:
 ```yaml
 repos:
   - repo: https://github.com/daveymason/the-patroller
-    rev: v0.2.2
+    rev: v0.3.0
     hooks:
       - id: patroller
 ```

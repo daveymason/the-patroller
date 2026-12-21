@@ -8,15 +8,21 @@
   <meta name="description" content="Deterministic Rust/WASM security linter for AGENTS.md, CLAUDE.md, SKILL.md, .cursorrules, and MCP configs. Works across GitHub, GitLab, Bitbucket, TeamCity, Jenkins, Azure DevOps, CircleCI, and IDEs." />
   <meta property="og:title" content="The Patroller - Agent &amp; MCP Security Linter" />
   <meta property="og:image" content="./banner.jpg" />
+  <link rel="icon" type="image/png" href="./icon.png" />
   <link rel="stylesheet" href="./fathead-ui.min.css" />
+  <link rel="stylesheet" href="./cyberdog-theme.min.css" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body class="fh-ui" data-theme="light">
   <header class="fh-ui-navbar">
     <div class="fh-ui-flex fh-ui-items-center fh-ui-gap-sm fh-ui-flex-wrap">
-      <strong class="pt-brand"><span class="pt-dot" aria-hidden="true"></span> The Patroller</strong>
-      <span class="fh-ui-code">v0.2.2</span>
-      <span class="fh-ui-badge success" title="Compiled Rust engine running locally in WebAssembly">100% In-Browser WASM</span>
+      <strong class="pt-brand">
+        <img src="./icon.png" alt="" class="pt-brand-icon pt-logo-light" width="26" height="26" />
+        <img src="./icon-dark-bg.png" alt="" class="pt-brand-icon pt-logo-dark" width="26" height="26" />
+        <span>The Patroller</span>
+      </strong>
+      <span class="fh-ui-code">v0.3.0</span>
+      <span class="fh-ui-badge success" title="Compiled Rust engine running locally in WebAssembly"><span class="fh-ui-dot success live" aria-hidden="true"></span>100% In-Browser WASM</span>
     </div>
     <div class="fh-ui-flex fh-ui-items-center fh-ui-gap-sm fh-ui-flex-wrap">
       <a href="#integrations" class="fh-ui-button fh-ui-button-sm ghost">Integrations (8 CI)</a>
@@ -189,13 +195,13 @@
     <section id="integrations" class="pt-midnight">
       <div class="fh-ui-flex fh-ui-justify-between fh-ui-items-center fh-ui-flex-wrap fh-ui-gap-md">
         <div>
-          <span style="display:block;font-size:0.74rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#FBC305;margin-bottom:0.25rem;">Drop-In CI/CD Integrations</span>
-          <h2 style="margin:0 0 0.3rem;color:#FFFFFF;">Run The Patroller in any pipeline</h2>
-          <p style="margin:0;max-width:60ch;font-size:0.92rem;">Sub-millisecond Rust binary (`ghcr.io/daveymason/the-patroller:0.2.2`) with zero network egress. Pick your platform below.</p>
+          <span class="pt-midnight-kicker">Drop-In CI/CD Integrations</span>
+          <h2 style="margin:0 0 0.3rem;color:#F4EEE3;">Run The Patroller in any pipeline</h2>
+          <p style="margin:0;max-width:60ch;font-size:0.92rem;">Sub-millisecond Rust binary (<code>ghcr.io/daveymason/the-patroller:0.3.0</code>) with zero network egress. Pick your platform below.</p>
         </div>
         <div>
-          <label for="pt-fail-on" style="display:block;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#94A3B8;margin-bottom:4px;">Fail threshold</label>
-          <select id="pt-fail-on" class="fh-ui-select fh-ui-select-sm" style="background:#1C2636;color:#FFFFFF;border-color:rgba(255,255,255,0.2);">
+          <label for="pt-fail-on" style="display:block;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#A7A095;margin-bottom:4px;">Fail threshold</label>
+          <select id="pt-fail-on" class="fh-ui-select fh-ui-select-sm" style="background:#161B1D;color:#F4EEE3;border-color:rgba(215,181,120,0.28);">
             <option value="high" selected>High &amp; Critical</option>
             <option value="critical">Critical only</option>
             <option value="medium">Medium &amp; above</option>
@@ -224,7 +230,7 @@
       </div>
     </section>
 
-    <!-- IDE SARIF, Multi-OS Releases & Ruby Dog Pairing -->
+    <!-- IDE SARIF, Multi-OS Releases & The Guardian Pairing -->
     <section class="pt-eco-grid" aria-label="IDE, native binaries, and ecosystem">
       <article class="pt-eco-card">
         <span class="fh-ui-badge primary">IDE &amp; SARIF v2.1.0</span>
@@ -239,9 +245,9 @@
       </article>
       <article class="pt-eco-card">
         <span class="fh-ui-badge accent">Supply-Chain Companion</span>
-        <h3>Feed SARIF Into Ruby Dog</h3>
-        <p>POST <code>patroller.sarif</code> to Ruby Dog's <code>/api/v1/patroller_reports</code> to light up Control #6 (AI Agent &amp; MCP Governance) in your EU NIS2/CRA Auditor Evidence Pack.</p>
-        <a href="https://daveymason.github.io/ruby-dog/" class="fh-ui-button fh-ui-button-sm" target="_blank" rel="noopener">Explore Ruby Dog</a>
+        <h3>Feed SARIF Into The Guardian</h3>
+        <p>POST <code>patroller.sarif</code> to The Guardian's <code>/api/v1/patroller_reports</code> to light up Control #6 (AI Agent &amp; MCP Governance) in your EU NIS2/CRA Auditor Evidence Pack.</p>
+        <a href="https://daveymason.github.io/the-guardian/" class="fh-ui-button fh-ui-button-sm" target="_blank" rel="noopener">Explore The Guardian</a>
       </article>
     </section>
 
@@ -249,7 +255,7 @@
       <span>The Patroller · MIT License · Part of the <a href="https://cyberdog.ie" target="_blank" rel="noopener">cyberdog.ie</a> DevSecOps suite</span>
       <div class="fh-ui-flex fh-ui-gap-md">
         <a href="https://github.com/daveymason/the-patroller" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://daveymason.github.io/ruby-dog/" target="_blank" rel="noopener">Ruby Dog</a>
+        <a href="https://daveymason.github.io/the-guardian/" target="_blank" rel="noopener">The Guardian</a>
         <a href="https://daveymason.github.io/fathead-ui/" target="_blank" rel="noopener">Built with Fathead UI</a>
       </div>
     </footer>
@@ -266,7 +272,7 @@
       const fileEl = document.getElementById("pt-ci-file");
       const codeEl = document.getElementById("pt-ci-code");
       const copyBtn = document.getElementById("pt-copy-ci");
-      const img = "ghcr.io/daveymason/the-patroller:0.2.2";
+      const img = "ghcr.io/daveymason/the-patroller:0.3.0";
 
       function renderCi() {
         const sev = failSel.value;
@@ -283,7 +289,7 @@ jobs:
       security-events: write
     steps:
       - uses: actions/checkout@v4
-      - uses: daveymason/the-patroller@v0.2.2
+      - uses: daveymason/the-patroller@v0.3.0
         with:
           path: "."
           format: "sarif"
@@ -369,7 +375,7 @@ jobs:
           codeEl.textContent = `# .pre-commit-config.yaml
 repos:
   - repo: https://github.com/daveymason/the-patroller
-    rev: v0.2.2
+    rev: v0.3.0
     hooks:
       - id: patroller
 

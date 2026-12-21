@@ -118,7 +118,7 @@ struct SarifLog<'a> {
     runs: [SarifRun<'a>; 1],
 }
 
-/// Serialize findings as OASIS SARIF v2.1.0 JSON for GitHub Code Scanning & Ruby Dog ingestion.
+/// Serialize findings as OASIS SARIF v2.1.0 JSON for GitHub Code Scanning & The Guardian ingestion.
 pub fn format_sarif(findings: &[Finding]) -> String {
     let mut rules_map: BTreeMap<&str, SarifRule<'_>> = BTreeMap::new();
     for f in findings {

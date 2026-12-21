@@ -1,8 +1,12 @@
 /* App-specific styles for The Patroller WASM Playground & Multi-CI Hub.
-   Core surfaces, tabs, chips, split grid, and toast stack come from Fathead UI. */
+   Core surfaces, tabs, chips, split grid, and toast stack come from Fathead UI v0.7 + cyberdog-theme.min.css. */
 
 .pt-brand { font-size: 1.05rem; letter-spacing: -0.01em; display: inline-flex; align-items: center; gap: 0.45rem; }
-.pt-dot { width: 11px; height: 11px; border-radius: 50%; background: linear-gradient(135deg, #2DC0FF, #FBC305); display: inline-block; flex-shrink: 0; }
+.pt-brand-icon { width: 26px; height: 26px; border-radius: 6px; object-fit: contain; flex-shrink: 0; }
+.pt-logo-dark { display: none; }
+.fh-ui[data-theme="dark"] .pt-logo-light { display: none; }
+.fh-ui[data-theme="dark"] .pt-logo-dark  { display: inline-block; }
+
 .pt-title { margin: 0 0 0.25rem; font-size: 1.5rem; }
 .pt-label { font-size: 0.85rem; font-weight: 600; color: var(--fh-text-secondary); }
 .pt-meta  { font-size: 0.82rem; }
@@ -28,41 +32,50 @@
 
 .fh-ui-code-block pre { max-height: 440px; overflow: auto; }
 
-/* Midnight Multi-CI Integrations Band (matching Ruby Dog & cyberdog.ie) */
+/* Obsidian & Gold Multi-CI Integrations Band (matching The Guardian & cyberdog.ie) */
 .pt-midnight {
   margin-top: 2rem;
   border-radius: var(--fh-radius);
   padding: clamp(1.6rem, 3.5vw, 2.6rem);
   background:
-    radial-gradient(55% 65% at 88% 20%, rgba(195, 49, 125, 0.26), transparent 64%),
-    radial-gradient(48% 55% at 12% 82%, rgba(45, 192, 255, 0.2), transparent 66%),
-    linear-gradient(135deg, #0E141D 0%, #141B26 55%, #1C1728 100%);
-  color: #F8FAFC;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+    radial-gradient(55% 65% at 88% 20%, rgba(154, 106, 15, 0.26), transparent 64%),
+    radial-gradient(48% 55% at 12% 82%, rgba(215, 181, 120, 0.16), transparent 66%),
+    linear-gradient(135deg, #090C0D 0%, #0D1012 55%, #161B1D 100%);
+  color: #F4EEE3;
+  border: 1px solid rgba(215, 181, 120, 0.22);
 }
-.pt-midnight p { color: #CBD5E1; }
+.pt-midnight p { color: #D4CEC3; }
+.pt-midnight-kicker {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #D7B578;
+  margin-bottom: 0.25rem;
+}
 
 .ci-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.65rem; margin: 1.25rem 0; }
 .ci-tile {
   display: flex; align-items: center; gap: 0.6rem; padding: 0.65rem 0.85rem;
-  border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.12);
-  background: #1C2636; color: #E2E8F0; font-size: 0.85rem; font-weight: 600;
+  border-radius: 10px; border: 1px solid rgba(215, 181, 120, 0.18);
+  background: #161B1D; color: #F4EEE3; font-size: 0.85rem; font-weight: 600;
   font-family: inherit; cursor: pointer; text-align: start;
   transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
 }
-.ci-tile:hover { border-color: #2DC0FF; transform: translateY(-2px); }
-.ci-tile.active { border-color: #FBC305; background: rgba(251, 195, 5, 0.14); color: #FFFFFF; }
-.ci-badge { width: 26px; height: 26px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 800; background: rgba(255, 255, 255, 0.1); color: #FFFFFF; flex-shrink: 0; }
-.ci-tile.active .ci-badge { background: #FBC305; color: #1F1602; }
+.ci-tile:hover { border-color: #D7B578; transform: translateY(-2px); }
+.ci-tile.active { border-color: #D7B578; background: rgba(215, 181, 120, 0.16); color: #FFFFFF; }
+.ci-badge { width: 26px; height: 26px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 800; background: rgba(215, 181, 120, 0.14); color: #F4EEE3; flex-shrink: 0; }
+.ci-tile.active .ci-badge { background: #D7B578; color: #120E04; }
 
-.pt-code-panel { background: #0B1018; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 12px; overflow: hidden; }
-.pt-code-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.55rem 0.95rem; border-bottom: 1px solid rgba(255, 255, 255, 0.1); font-size: 0.8rem; color: #94A3B8; }
-.pt-code-panel pre { margin: 0; padding: 0.95rem; overflow-x: auto; font-family: var(--fh-font-mono); font-size: 0.8rem; line-height: 1.55; color: #E2E8F0; }
-.pt-copy-btn { padding: 0.25rem 0.78rem; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.08); color: #FFFFFF; font-size: 0.76rem; font-weight: 600; cursor: pointer; font-family: inherit; }
-.pt-copy-btn:hover { background: rgba(255, 255, 255, 0.18); }
+.pt-code-panel { background: #090C0D; border: 1px solid rgba(215, 181, 120, 0.22); border-radius: 10px; overflow: hidden; }
+.pt-code-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.55rem 0.95rem; border-bottom: 1px solid rgba(215, 181, 120, 0.14); font-size: 0.8rem; color: #A7A095; }
+.pt-code-panel pre { margin: 0; padding: 0.95rem; overflow-x: auto; font-family: var(--fh-font-mono); font-size: 0.8rem; line-height: 1.55; color: #F4EEE3; }
+.pt-copy-btn { padding: 0.25rem 0.78rem; border-radius: 999px; border: 1px solid rgba(215, 181, 120, 0.35); background: rgba(215, 181, 120, 0.12); color: #F4EEE3; font-size: 0.76rem; font-weight: 600; cursor: pointer; font-family: inherit; }
+.pt-copy-btn:hover { background: rgba(215, 181, 120, 0.24); }
 
 .pt-eco-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1.5rem; }
-.pt-eco-card { padding: 1.25rem; border-radius: 12px; border: 1px solid var(--fh-glass-border); background: var(--fh-surface); box-shadow: var(--fh-shadow-card); }
+.pt-eco-card { padding: 1.25rem; border-radius: var(--fh-radius); border: 1px solid var(--fh-glass-border); background: var(--fh-surface); box-shadow: var(--fh-shadow-card); }
 .pt-eco-card h3 { margin: 0.45rem 0 0.4rem; font-size: 1.02rem; }
 .pt-eco-card p { margin: 0 0 0.8rem; font-size: 0.87rem; color: var(--fh-text-secondary); line-height: 1.55; }
 
