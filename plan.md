@@ -15,10 +15,10 @@ A zero-dependency static-analysis engine written in pure Rust, compiled to a sin
 - **Different attack surfaces:**
   - **Ruby Dog** (`v0.3.0` shipped, `0.4`–`0.5` planned) secures **third-party code dependencies** (`Gemfile.lock`, `package-lock.json`, `Cargo.lock`, etc.) against known CVEs, CISA KEV, EPSS, and EU NIS2/CRA compliance controls.
   - **The Patroller** (`v0.2.0` shipped) secures **AI agent harnesses & MCP configurations** (`AGENTS.md`, `CLAUDE.md`, `SKILL.md`, `.cursorrules`, `mcp.json`, `.vscode/mcp.json`, `claude_desktop_config.json`, `*.mcp.yaml`, `agents.yaml`) — catching plaintext API keys in MCP `env`/`headers`, hidden prompt-injection overrides & zero-width/bidi Unicode, remote untrusted instruction imports, unbounded `curl | sh` / `rm -rf` instructions, wildcard filesystem/network scopes, unauthenticated remote HTTP/SSE MCP endpoints, MCP tool-description poisoning, and unpinned `npx`/`uvx` servers.
-- **Why Ruby Dog's Snyk/Vanta roadmap does NOT replace it:** Neither Snyk, Trivy, Vanta, nor Ruby Dog inspects Markdown agent instruction files or MCP tool schemas. Every team adopting coding agents right now has this blind spot.
+- **Why Ruby Dog's dependency/compliance roadmap does NOT replace it:** Traditional dependency scanners and compliance platforms do not inspect Markdown agent instruction files or MCP tool schemas. Every team adopting coding agents right now has this blind spot.
 - **How they pair cleanly:**
   1. **Dual CI/PR Gate:** `patroller check . --format sarif --fail-on high` (runs in milliseconds, blocks unsafe agent/MCP PRs) alongside Ruby Dog's `POST /api/v1/scans` (blocks vulnerable lockfiles & CISA KEV).
-  2. **Unified Governance (`Ruby Dog 0.5`):** Ruby Dog can ingest The Patroller's OASIS SARIF v2.1.0 output as an *"AI Agent & MCP Security"* control inside the same Executive Audit PDF & Vanta-style readiness dashboard.
+  2. **Unified Governance (`Ruby Dog 0.5`):** Ruby Dog can ingest The Patroller's OASIS SARIF v2.1.0 output as an *"AI Agent & MCP Security"* control inside the same Executive Audit PDF and continuous compliance readiness dashboard.
 
 ---
 
