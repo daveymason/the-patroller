@@ -1,0 +1,4 @@
+# Intentionally vulnerable test fixtures used by `cargo test`
+fixtures/vulnerable/
+fixtures/AGENTS.md
+fixtures/mcp.json
