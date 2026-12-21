@@ -4,50 +4,106 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
 
 permissions:
   contents: write
   packages: write
 
 jobs:
-  release-binary:
-    name: Build Static Linux x86_64 Release
-    runs-on: ubuntu-latest
+  build-binaries:
+    name: Build ${{ matrix.label }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Linux x86_64 (static musl)
+            os: ubuntu-latest
+            target: x86_64-unknown-linux-musl
+            archive: patroller-linux-x86_64.tar.gz
+            ext: ""
+          - label: macOS ARM64 (Apple Silicon)
+            os: macos-latest
+            target: aarch64-apple-darwin
+            archive: patroller-macos-arm64.tar.gz
+            ext: ""
+          - label: macOS x86_64 (Intel)
+            os: macos-latest
+            target: x86_64-apple-darwin
+            archive: patroller-macos-x86_64.tar.gz
+            ext: ""
+          - label: Windows x86_64
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+            archive: patroller-windows-x86_64.zip
+            ext: ".exe"
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install musl-tools
+      - name: Install musl-tools (Linux)
+        if: matrix.target == 'x86_64-unknown-linux-musl'
         run: sudo apt-get update && sudo apt-get install -y musl-tools
 
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: x86_64-unknown-linux-musl
+          targets: ${{ matrix.target }}
 
       - uses: Swatinem/rust-cache@v2
 
-      - name: Build static patroller binary
-        run: cargo build --release --target x86_64-unknown-linux-musl -p patroller-cli
+      - name: Build patroller binary
+        run: cargo build --release --target ${{ matrix.target }} -p patroller-cli
 
-      - name: Package release tarball and checksums
+      - name: Package Unix tarball
+        if: runner.os != 'Windows'
+        shell: bash
         run: |
-          mkdir -p dist
-          cp target/x86_64-unknown-linux-musl/release/patroller dist/patroller
+          mkdir -p dist out
+          cp "target/${{ matrix.target }}/release/patroller" dist/patroller
           chmod +x dist/patroller
-          tar -C dist -czf "patroller-linux-x86_64.tar.gz" patroller
-          cp "patroller-linux-x86_64.tar.gz" "patroller-${GITHUB_REF_NAME}-linux-x86_64.tar.gz"
-          sha256sum "patroller-linux-x86_64.tar.gz" "patroller-${GITHUB_REF_NAME}-linux-x86_64.tar.gz" > SHA256SUMS.txt
+          tar -C dist -czf "out/${{ matrix.archive }}" patroller
+
+      - name: Package Windows zip
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist, out | Out-Null
+          Copy-Item "target/${{ matrix.target }}/release/patroller.exe" "dist/patroller.exe"
+          Compress-Archive -Path "dist/patroller.exe" -DestinationPath "out/${{ matrix.archive }}" -Force
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.target }}
+          path: out/${{ matrix.archive }}
+
+  publish-release:
+    name: Publish Multi-OS GitHub Release
+    needs: [build-binaries]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Generate SHA256SUMS.txt
+        working-directory: artifacts
+        run: |
+          cp patroller-linux-x86_64.tar.gz "patroller-${GITHUB_REF_NAME}-linux-x86_64.tar.gz"
+          sha256sum patroller-* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
           files: |
-            patroller-linux-x86_64.tar.gz
-            patroller-${{ github.ref_name }}-linux-x86_64.tar.gz
-            SHA256SUMS.txt
+            artifacts/patroller-*
+            artifacts/SHA256SUMS.txt
 
   docker:
-    name: Build & Push GHCR Image
+    name: Build & Push Container Image (GHCR + optional Docker Hub)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -59,11 +115,30 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Log in to Docker Hub (optional mirror)
+        if: secrets.DOCKERHUB_USERNAME != '' && secrets.DOCKERHUB_TOKEN != ''
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Resolve target image list
+        id: imgs
+        env:
+          DH_USER: ${{ secrets.DOCKERHUB_USERNAME }}
+          DH_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          if [ -n "$DH_USER" ] && [ -n "$DH_TOKEN" ]; then
+            printf "images<<EOF\nghcr.io/daveymason/the-patroller\n%s/the-patroller\nEOF\n" "$DH_USER" >> "$GITHUB_OUTPUT"
+          else
+            echo "images=ghcr.io/daveymason/the-patroller" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Extract Docker metadata
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/daveymason/the-patroller
+          images: ${{ steps.imgs.outputs.images }}
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}

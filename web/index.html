@@ -4,29 +4,34 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light dark" />
-  <title>The Patroller — AI Agent &amp; MCP Security Playground (WASM)</title>
+  <title>The Patroller - AI Agent &amp; MCP Security Playground (WASM)</title>
+  <meta name="description" content="Deterministic Rust/WASM security linter for AGENTS.md, CLAUDE.md, SKILL.md, .cursorrules, and MCP configs. Works across GitHub, GitLab, Bitbucket, TeamCity, Jenkins, Azure DevOps, CircleCI, and IDEs." />
+  <meta property="og:title" content="The Patroller - Agent &amp; MCP Security Linter" />
+  <meta property="og:image" content="./banner.jpg" />
   <link rel="stylesheet" href="./fathead-ui.min.css" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body class="fh-ui" data-theme="light">
   <header class="fh-ui-navbar">
     <div class="fh-ui-flex fh-ui-items-center fh-ui-gap-sm fh-ui-flex-wrap">
-      <strong class="pt-brand">🛡️ The Patroller</strong>
-      <span class="fh-ui-code">v0.2.1</span>
-      <span class="fh-ui-badge success" title="Compiled Rust engine running locally in WebAssembly">🔒 100% In-Browser WASM</span>
+      <strong class="pt-brand"><span class="pt-dot" aria-hidden="true"></span> The Patroller</strong>
+      <span class="fh-ui-code">v0.2.2</span>
+      <span class="fh-ui-badge success" title="Compiled Rust engine running locally in WebAssembly">100% In-Browser WASM</span>
     </div>
-    <div class="fh-ui-flex fh-ui-items-center fh-ui-gap-sm">
+    <div class="fh-ui-flex fh-ui-items-center fh-ui-gap-sm fh-ui-flex-wrap">
+      <a href="#integrations" class="fh-ui-button fh-ui-button-sm ghost">Integrations (8 CI)</a>
       <button type="button" class="fh-ui-button fh-ui-button-sm ghost" popovertarget="rules-drawer">Rules (11)</button>
-      <button type="button" id="theme-toggle" class="fh-ui-button fh-ui-button-sm ghost" aria-label="Toggle color theme">🌙 Dark</button>
+      <a href="https://github.com/daveymason/the-patroller" class="fh-ui-button fh-ui-button-sm ghost" target="_blank" rel="noopener">GitHub</a>
+      <button type="button" id="theme-toggle" class="fh-ui-button fh-ui-button-sm ghost" aria-label="Toggle color theme">Dark</button>
     </div>
   </header>
 
   <aside id="rules-drawer" popover class="fh-ui-drawer-panel" aria-label="Rule Reference">
     <div class="fh-ui-flex fh-ui-items-center fh-ui-justify-between pt-mb-sm">
       <h3>Patroller Rules</h3>
-      <button type="button" class="fh-ui-button fh-ui-button-sm ghost" popovertarget="rules-drawer" popovertargetaction="hide">✕</button>
+      <button type="button" class="fh-ui-button fh-ui-button-sm ghost" popovertarget="rules-drawer" popovertargetaction="hide">&times;</button>
     </div>
-    <p class="fh-ui-text-muted pt-mb-md">Deterministic Rust checks — zero LLM calls, zero data leaves your browser.</p>
+    <p class="fh-ui-text-muted pt-mb-md">Deterministic Rust checks. Zero LLM calls, zero data leaves your browser.</p>
     <div class="fh-ui-list-group">
       <div class="fh-ui-list-item"><span><strong>PT001</strong> Hardcoded secrets</span><span class="fh-ui-badge fh-ui-badge-critical">Critical</span></div>
       <div class="fh-ui-list-item"><span><strong>PT002</strong> Prompt injection / hidden HTML &amp; Unicode</span><span class="fh-ui-badge fh-ui-badge-high">High</span></div>
@@ -52,7 +57,7 @@
         <h1 class="pt-title">AI Agent Harness &amp; MCP Security Linter</h1>
         <p class="fh-ui-text-muted">Inspect <span class="fh-ui-code">AGENTS.md</span>, <span class="fh-ui-code">CLAUDE.md</span>, <span class="fh-ui-code">.cursorrules</span>, <span class="fh-ui-code">mcp.json</span> (JSONC), and <span class="fh-ui-code">agents.yaml</span> in real time. Export OASIS SARIF v2.1.0 or GitLab Code Quality JSON.</p>
       </div>
-      <div id="engine-status" class="fh-ui-badge secondary" style="align-self:flex-start;">Loading WASM…</div>
+      <div id="engine-status" class="fh-ui-badge secondary" style="align-self:flex-start;">Loading WASM...</div>
     </section>
 
     <section class="fh-ui-card pt-toolbar-card">
@@ -93,7 +98,7 @@
 
         <label id="dropzone" class="fh-ui-dropzone fh-ui-dropzone-sm pt-mb-sm" for="file-input">
           <input id="file-input" type="file" accept=".md,.txt,.json,.jsonc,.yaml,.yml,.mdc,.cursorrules" hidden />
-          <span>📄 Drop an <span class="fh-ui-code">AGENTS.md</span>, <span class="fh-ui-code">mcp.json</span>, or <span class="fh-ui-code">agents.yaml</span> here, or <strong>browse</strong> (stays local)</span>
+          <span>Drop an <span class="fh-ui-code">AGENTS.md</span>, <span class="fh-ui-code">mcp.json</span>, or <span class="fh-ui-code">agents.yaml</span> here, or <strong>browse</strong> (stays local)</span>
         </label>
 
         <textarea
@@ -153,7 +158,7 @@
             <div class="fh-ui-tab-pane">
               <div class="fh-ui-code-block">
                 <div class="fh-ui-code-block-header">
-                  <span>patroller.sarif (GitHub Code Scanning)</span>
+                  <span>patroller.sarif (GitHub Code Scanning &amp; IDEs)</span>
                   <div class="fh-ui-flex fh-ui-gap-xs">
                     <button type="button" id="copy-sarif" class="fh-ui-button fh-ui-button-sm ghost">Copy</button>
                     <button type="button" id="download-sarif" class="fh-ui-button fh-ui-button-sm">Download</button>
@@ -179,10 +184,216 @@
         </div>
       </section>
     </div>
+
+    <!-- Multi-CI Integrations Hub (8 Platforms) -->
+    <section id="integrations" class="pt-midnight">
+      <div class="fh-ui-flex fh-ui-justify-between fh-ui-items-center fh-ui-flex-wrap fh-ui-gap-md">
+        <div>
+          <span style="display:block;font-size:0.74rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#FBC305;margin-bottom:0.25rem;">Drop-In CI/CD Integrations</span>
+          <h2 style="margin:0 0 0.3rem;color:#FFFFFF;">Run The Patroller in any pipeline</h2>
+          <p style="margin:0;max-width:60ch;font-size:0.92rem;">Sub-millisecond Rust binary (`ghcr.io/daveymason/the-patroller:0.2.2`) with zero network egress. Pick your platform below.</p>
+        </div>
+        <div>
+          <label for="pt-fail-on" style="display:block;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#94A3B8;margin-bottom:4px;">Fail threshold</label>
+          <select id="pt-fail-on" class="fh-ui-select fh-ui-select-sm" style="background:#1C2636;color:#FFFFFF;border-color:rgba(255,255,255,0.2);">
+            <option value="high" selected>High &amp; Critical</option>
+            <option value="critical">Critical only</option>
+            <option value="medium">Medium &amp; above</option>
+            <option value="low">Low &amp; above</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="ci-grid" role="tablist" aria-label="CI platforms">
+        <button type="button" class="ci-tile active" data-ci="github"><span class="ci-badge">GH</span><span>GitHub Actions</span></button>
+        <button type="button" class="ci-tile" data-ci="gitlab"><span class="ci-badge">GL</span><span>GitLab CI</span></button>
+        <button type="button" class="ci-tile" data-ci="bitbucket"><span class="ci-badge">BB</span><span>Bitbucket Pipelines</span></button>
+        <button type="button" class="ci-tile" data-ci="teamcity"><span class="ci-badge">TC</span><span>TeamCity</span></button>
+        <button type="button" class="ci-tile" data-ci="jenkins"><span class="ci-badge">JK</span><span>Jenkins</span></button>
+        <button type="button" class="ci-tile" data-ci="azure"><span class="ci-badge">AZ</span><span>Azure DevOps</span></button>
+        <button type="button" class="ci-tile" data-ci="circleci"><span class="ci-badge">CC</span><span>CircleCI</span></button>
+        <button type="button" class="ci-tile" data-ci="precommit"><span class="ci-badge">PC</span><span>Pre-Commit &amp; Docker</span></button>
+      </div>
+
+      <div class="pt-code-panel">
+        <div class="pt-code-head">
+          <span id="pt-ci-file">.github/workflows/patroller.yml</span>
+          <button type="button" id="pt-copy-ci" class="pt-copy-btn">Copy</button>
+        </div>
+        <pre><code id="pt-ci-code"></code></pre>
+      </div>
+    </section>
+
+    <!-- IDE SARIF, Multi-OS Releases & Ruby Dog Pairing -->
+    <section class="pt-eco-grid" aria-label="IDE, native binaries, and ecosystem">
+      <article class="pt-eco-card">
+        <span class="fh-ui-badge primary">IDE &amp; SARIF v2.1.0</span>
+        <h3>VS Code &amp; JetBrains Native</h3>
+        <p>Run <code>patroller check . --format sarif -o patroller.sarif</code> and open the file directly in VS Code's <strong>SARIF Viewer</strong>, JetBrains Qodana/Problems panel, or Azure DevOps.</p>
+      </article>
+      <article class="pt-eco-card">
+        <span class="fh-ui-badge success">Multi-OS Binaries</span>
+        <h3>Linux, macOS &amp; Windows</h3>
+        <p>Download SHA-256 verified binaries for Linux x86_64, macOS Apple Silicon (ARM64), macOS Intel, and Windows x86_64 from GitHub Releases or run via GHCR.</p>
+        <a href="https://github.com/daveymason/the-patroller/releases" class="fh-ui-button fh-ui-button-sm ghost" target="_blank" rel="noopener">GitHub Releases</a>
+      </article>
+      <article class="pt-eco-card">
+        <span class="fh-ui-badge accent">Supply-Chain Companion</span>
+        <h3>Feed SARIF Into Ruby Dog</h3>
+        <p>POST <code>patroller.sarif</code> to Ruby Dog's <code>/api/v1/patroller_reports</code> to light up Control #6 (AI Agent &amp; MCP Governance) in your EU NIS2/CRA Auditor Evidence Pack.</p>
+        <a href="https://daveymason.github.io/ruby-dog/" class="fh-ui-button fh-ui-button-sm" target="_blank" rel="noopener">Explore Ruby Dog</a>
+      </article>
+    </section>
+
+    <footer class="pt-footer">
+      <span>The Patroller · MIT License · Part of the <a href="https://cyberdog.ie" target="_blank" rel="noopener">cyberdog.ie</a> DevSecOps suite</span>
+      <div class="fh-ui-flex fh-ui-gap-md">
+        <a href="https://github.com/daveymason/the-patroller" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://daveymason.github.io/ruby-dog/" target="_blank" rel="noopener">Ruby Dog</a>
+        <a href="https://daveymason.github.io/fathead-ui/" target="_blank" rel="noopener">Built with Fathead UI</a>
+      </div>
+    </footer>
   </main>
 
   <div id="toast-region" class="fh-ui-toast-stack" role="region" aria-label="Notifications" aria-live="polite"></div>
 
   <script type="module" src="./app.js"></script>
+  <script>
+    (function () {
+      let activeCi = "github";
+      const tiles = document.querySelectorAll("#integrations .ci-tile");
+      const failSel = document.getElementById("pt-fail-on");
+      const fileEl = document.getElementById("pt-ci-file");
+      const codeEl = document.getElementById("pt-ci-code");
+      const copyBtn = document.getElementById("pt-copy-ci");
+      const img = "ghcr.io/daveymason/the-patroller:0.2.2";
+
+      function renderCi() {
+        const sev = failSel.value;
+        if (activeCi === "github") {
+          fileEl.textContent = ".github/workflows/patroller.yml";
+          codeEl.textContent = `name: The Patroller
+on: [push, pull_request]
+
+jobs:
+  patroller:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: daveymason/the-patroller@v0.2.2
+        with:
+          path: "."
+          format: "sarif"
+          fail-on: "${sev}"
+          output: "patroller.sarif"
+      - uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: patroller.sarif`;
+        } else if (activeCi === "gitlab") {
+          fileEl.textContent = ".gitlab-ci.yml";
+          codeEl.textContent = `patroller_lint:
+  image: ${img}
+  script:
+    - patroller check . --format gitlab --fail-on ${sev} -o gl-code-quality-report.json
+  artifacts:
+    when: always
+    reports:
+      codequality: gl-code-quality-report.json`;
+        } else if (activeCi === "bitbucket") {
+          fileEl.textContent = "bitbucket-pipelines.yml";
+          codeEl.textContent = `pipelines:
+  default:
+    - step:
+        name: The Patroller (Agent & MCP Lint)
+        image: ${img}
+        script:
+          - patroller check . --format sarif --fail-on ${sev} -o patroller.sarif
+        artifacts:
+          - patroller.sarif`;
+        } else if (activeCi === "teamcity") {
+          fileEl.textContent = ".teamcity/settings.kts (TeamCity Kotlin DSL)";
+          codeEl.textContent = `script {
+    name = "The Patroller Agent & MCP Lint"
+    dockerImage = "${img}"
+    scriptContent = "patroller check . --format sarif --fail-on ${sev} -o patroller.sarif"
+}`;
+        } else if (activeCi === "jenkins") {
+          fileEl.textContent = "Jenkinsfile";
+          codeEl.textContent = `pipeline {
+  agent none
+  stages {
+    stage('The Patroller') {
+      agent { docker { image '${img}' } }
+      steps {
+        sh 'patroller check . --format sarif --fail-on ${sev} -o patroller.sarif'
+      }
+      post {
+        always { archiveArtifacts artifacts: 'patroller.sarif', allowEmptyArchive: true }
+      }
+    }
+  }
+}`;
+        } else if (activeCi === "azure") {
+          fileEl.textContent = "azure-pipelines.yml";
+          codeEl.textContent = `trigger: [main]
+jobs:
+- job: PatrollerLint
+  pool:
+    vmImage: ubuntu-latest
+  steps:
+  - script: docker run --rm -v "$(Build.SourcesDirectory):/work" -w /work ${img} check . --format sarif --fail-on ${sev} -o patroller.sarif
+    displayName: Run The Patroller
+  - task: PublishBuildArtifacts@1
+    condition: always()
+    inputs:
+      pathToPublish: patroller.sarif
+      artifactName: CodeAnalysisLogs`;
+        } else if (activeCi === "circleci") {
+          fileEl.textContent = ".circleci/config.yml";
+          codeEl.textContent = `version: 2.1
+jobs:
+  patroller:
+    docker:
+      - image: ${img}
+    steps:
+      - checkout
+      - run: patroller check . --format sarif --fail-on ${sev} -o patroller.sarif
+      - store_artifacts:
+          path: patroller.sarif`;
+        } else {
+          fileEl.textContent = ".pre-commit-config.yaml / Local Docker";
+          codeEl.textContent = `# .pre-commit-config.yaml
+repos:
+  - repo: https://github.com/daveymason/the-patroller
+    rev: v0.2.2
+    hooks:
+      - id: patroller
+
+# Or run anywhere with zero install via Docker:
+docker run --rm -v "$PWD:/work" -w /work ${img} check . --fail-on ${sev}`;
+        }
+      }
+
+      tiles.forEach((t) => {
+        t.addEventListener("click", () => {
+          activeCi = t.dataset.ci;
+          tiles.forEach((x) => x.classList.toggle("active", x === t));
+          renderCi();
+        });
+      });
+      failSel.addEventListener("change", renderCi);
+      renderCi();
+
+      copyBtn.addEventListener("click", () => {
+        if (navigator.clipboard) navigator.clipboard.writeText(codeEl.textContent);
+        copyBtn.textContent = "Copied";
+        setTimeout(() => { copyBtn.textContent = "Copy"; }, 1800);
+      });
+    })();
+  </script>
 </body>
 </html>

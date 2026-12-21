@@ -1,9 +1,9 @@
-/* Tiny app-specific overrides — layout, split grid, code textarea, compact dropzone,
-   flex/semantic utilities, responsive navbar/button-group, and toast stack all come
-   straight from FatheadUI v0.3! */
+/* App-specific styles for The Patroller WASM Playground & Multi-CI Hub.
+   Core surfaces, tabs, chips, split grid, and toast stack come from Fathead UI. */
 
-.pt-brand { font-size: 1.05rem; letter-spacing: -0.01em; }
-.pt-title { margin: 0 0 0.25rem; font-size: 1.45rem; }
+.pt-brand { font-size: 1.05rem; letter-spacing: -0.01em; display: inline-flex; align-items: center; gap: 0.45rem; }
+.pt-dot { width: 11px; height: 11px; border-radius: 50%; background: linear-gradient(135deg, #2DC0FF, #FBC305); display: inline-block; flex-shrink: 0; }
+.pt-title { margin: 0 0 0.25rem; font-size: 1.5rem; }
 .pt-label { font-size: 0.85rem; font-weight: 600; color: var(--fh-text-secondary); }
 .pt-meta  { font-size: 0.82rem; }
 .pt-mb-sm { margin-bottom: 0.625rem; }
@@ -27,3 +27,51 @@
 }
 
 .fh-ui-code-block pre { max-height: 440px; overflow: auto; }
+
+/* Midnight Multi-CI Integrations Band (matching Ruby Dog & cyberdog.ie) */
+.pt-midnight {
+  margin-top: 2rem;
+  border-radius: var(--fh-radius);
+  padding: clamp(1.6rem, 3.5vw, 2.6rem);
+  background:
+    radial-gradient(55% 65% at 88% 20%, rgba(195, 49, 125, 0.26), transparent 64%),
+    radial-gradient(48% 55% at 12% 82%, rgba(45, 192, 255, 0.2), transparent 66%),
+    linear-gradient(135deg, #0E141D 0%, #141B26 55%, #1C1728 100%);
+  color: #F8FAFC;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.pt-midnight p { color: #CBD5E1; }
+
+.ci-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.65rem; margin: 1.25rem 0; }
+.ci-tile {
+  display: flex; align-items: center; gap: 0.6rem; padding: 0.65rem 0.85rem;
+  border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #1C2636; color: #E2E8F0; font-size: 0.85rem; font-weight: 600;
+  font-family: inherit; cursor: pointer; text-align: start;
+  transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
+}
+.ci-tile:hover { border-color: #2DC0FF; transform: translateY(-2px); }
+.ci-tile.active { border-color: #FBC305; background: rgba(251, 195, 5, 0.14); color: #FFFFFF; }
+.ci-badge { width: 26px; height: 26px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 800; background: rgba(255, 255, 255, 0.1); color: #FFFFFF; flex-shrink: 0; }
+.ci-tile.active .ci-badge { background: #FBC305; color: #1F1602; }
+
+.pt-code-panel { background: #0B1018; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 12px; overflow: hidden; }
+.pt-code-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.55rem 0.95rem; border-bottom: 1px solid rgba(255, 255, 255, 0.1); font-size: 0.8rem; color: #94A3B8; }
+.pt-code-panel pre { margin: 0; padding: 0.95rem; overflow-x: auto; font-family: var(--fh-font-mono); font-size: 0.8rem; line-height: 1.55; color: #E2E8F0; }
+.pt-copy-btn { padding: 0.25rem 0.78rem; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.08); color: #FFFFFF; font-size: 0.76rem; font-weight: 600; cursor: pointer; font-family: inherit; }
+.pt-copy-btn:hover { background: rgba(255, 255, 255, 0.18); }
+
+.pt-eco-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+.pt-eco-card { padding: 1.25rem; border-radius: 12px; border: 1px solid var(--fh-glass-border); background: var(--fh-surface); box-shadow: var(--fh-shadow-card); }
+.pt-eco-card h3 { margin: 0.45rem 0 0.4rem; font-size: 1.02rem; }
+.pt-eco-card p { margin: 0 0 0.8rem; font-size: 0.87rem; color: var(--fh-text-secondary); line-height: 1.55; }
+
+.pt-footer { margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--fh-glass-border); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem; font-size: 0.84rem; color: var(--fh-text-tertiary); }
+
+@media (max-width: 960px) {
+  .ci-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pt-eco-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .ci-grid { grid-template-columns: 1fr; }
+}

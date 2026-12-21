@@ -1,0 +1,27 @@
+spec:
+  inputs:
+    path:
+      default: "."
+      description: "Directory or file path to lint for agent instructions and MCP manifests"
+    fail_on:
+      default: "high"
+      options: ["low", "medium", "high", "critical"]
+      description: "Minimum severity threshold to fail the pipeline"
+    version:
+      default: "0.2.2"
+      description: "The Patroller container image tag"
+    stage:
+      default: "test"
+      description: "GitLab CI pipeline stage"
+---
+the_patroller_lint:
+  stage: $[[ inputs.stage ]]
+  image: ghcr.io/daveymason/the-patroller:$[[ inputs.version ]]
+  script:
+    - patroller check "$[[ inputs.path ]]" --format gitlab --fail-on "$[[ inputs.fail_on ]]" -o gl-code-quality-report.json
+  artifacts:
+    when: always
+    paths:
+      - gl-code-quality-report.json
+    reports:
+      codequality: gl-code-quality-report.json
