@@ -115,13 +115,6 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Log in to Docker Hub (optional mirror)
-        if: secrets.DOCKERHUB_USERNAME != '' && secrets.DOCKERHUB_TOKEN != ''
-        uses: docker/login-action@v3
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-
       - name: Resolve target image list
         id: imgs
         env:
@@ -129,10 +122,19 @@ jobs:
           DH_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
         run: |
           if [ -n "$DH_USER" ] && [ -n "$DH_TOKEN" ]; then
+            echo "dockerhub=true" >> "$GITHUB_OUTPUT"
             printf "images<<EOF\nghcr.io/daveymason/the-patroller\n%s/the-patroller\nEOF\n" "$DH_USER" >> "$GITHUB_OUTPUT"
           else
+            echo "dockerhub=false" >> "$GITHUB_OUTPUT"
             echo "images=ghcr.io/daveymason/the-patroller" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Log in to Docker Hub (optional mirror)
+        if: steps.imgs.outputs.dockerhub == 'true'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Extract Docker metadata
         id: meta
